@@ -1,32 +1,53 @@
 {
-  "name": "chroma-color-picker",
+  "name": "halfpan",
+  "version": "2.0.0",
   "private": true,
-  "version": "1.0.0",
-  "description": "Professional Color Picker & Converter Web App",
-  "author": "Arun Neupane <arunneupane0000@gmail.com>",
-  "type": "module",
+  "description": "Pick colors from any picture, mix them, check them and keep them in tins. Free, offline, no account.",
+  "author": {
+    "name": "Arun Neupane",
+    "email": "arunneupane0000@gmail.com",
+    "url": "https://arundada9000.vercel.app"
+  },
+  "homepage": "https://easycolorpicker.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arundada9000/color-picker.git"
+  },
+  "bugs": "https://github.com/arundada9000/color-picker/issues",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "next dev",
+    "build": "next build && node scripts/make-sw.mjs",
+    "start": "node scripts/serve.mjs",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "node scripts/check-site.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "art": "node scripts/make-art.mjs",
+    "screens": "node scripts/screenshots.mjs"
   },
   "dependencies": {
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "@fontsource-variable/anybody": "^6.0.2",
+    "@fontsource-variable/atkinson-hyperlegible-mono": "^6.0.1",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.1",
-    "@types/node": "^24.10.1",
-    "@types/react": "^19.2.5",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^5.1.1",
-    "eslint": "^9.39.1",
-    "eslint-plugin-react-hooks": "^7.0.1",
-    "eslint-plugin-react-refresh": "^0.4.24",
-    "globals": "^16.5.0",
-    "typescript": "~5.9.3",
-    "typescript-eslint": "^8.46.4",
-    "vite": "^7.2.4"
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }
