@@ -1,0 +1,198 @@
+/* Movement. Everything here is extra: the page is complete without it, and all
+   of it is off when the system or the settings ask for less.
+
+   Scroll work uses view timelines, so the browser runs it without script.
+   Named timelines are used where a parent clips, because a clipping parent
+   would otherwise be taken for the scroller. */
+
+.trail { overflow: clip; margin-block: clamp(0.5rem, 2vw, 1.5rem); pointer-events: none; view-timeline: --trail; }
+.trail svg { display: block; width: 100%; min-width: 46rem; height: auto; overflow: visible; }
+.trail-wet, .trail-hair { fill: none; stroke: var(--paint); stroke-linecap: round; transition: stroke 0.4s; }
+.trail-wet { stroke-width: 24; }
+.trail-hair { stroke: #fff; stroke-width: 1.6; opacity: 0.28; }
+.trail-brush { visibility: hidden; offset-rotate: 0deg; }
+.band:has(+ .trail) { margin-bottom: 0; }
+.trail + .band, .trail + * > .band { margin-top: clamp(1.5rem, 4vw, 3.5rem); }
+.dab { position: relative; white-space: nowrap; }
+.dab::after { content: ""; position: absolute; z-index: -1; left: -0.06em; right: -0.1em; bottom: -0.1em; height: 0.2em; border-radius: 99px 50px 99px 30px / 70px 99px 40px 99px; background: var(--paint); transform: rotate(-0.8deg); transform-origin: 0 50%; transition: background-color 0.4s; }
+.hero h1 { isolation: isolate; line-height: 1.06; }
+.ramp { view-timeline: --ramp; }
+.chart { view-timeline: --chart; }
+.foot-pans { view-timeline: --pans; }
+.teaser-pan { position: relative; overflow: clip; view-timeline: --teaser; }
+.teaser-pan i { position: absolute; inset: 0; border-radius: 0 0 50% 50% / 0 0 26% 26%; background: color-mix(in srgb, var(--rim) 72%, #000); box-shadow: inset 0 6px 12px rgb(0 0 0 / 0.3); transform: translateY(-105%); }
+.toc-list { position: relative; }
+.toc-list::before { content: ""; position: absolute; left: 0; top: 0; width: 4px; height: var(--h); border-radius: 99px; background: var(--paint); transform: translateY(var(--y)); opacity: 0; transition: transform 0.45s var(--ease), height 0.45s var(--ease), opacity 0.2s; z-index: 1; }
+.toc-list[data-on]::before { opacity: 1; }
+.toc a[aria-current] { color: var(--ink); font-weight: 650; }
+.cheer { position: absolute; left: 50%; top: 9rem; z-index: 5; pointer-events: none; }
+.cheer i { position: absolute; width: var(--z); height: var(--z); border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; opacity: 0; }
+.match { position: relative; }
+.pot-paint { transition: transform 0.45s var(--spring); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+@keyframes draw { from { stroke-dashoffset: 1.03; } to { stroke-dashoffset: 0; } }
+@keyframes along { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes brushed { from { transform: rotate(-0.8deg) scaleX(0); } }
+@keyframes open-lid { from { transform: rotateX(-84deg); } }
+@keyframes close-lid { to { rotate: x -72deg; } }
+@keyframes up { from { opacity: 0; transform: translateY(26px); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-46px); } }
+@keyframes from-right { from { opacity: 0; transform: translateX(46px); } }
+@keyframes pour { from { transform: translateY(-102%); } }
+@keyframes pour-row { from { transform: translateX(-102%); } }
+@keyframes pop-up { from { opacity: 0; transform: translateY(70%) scale(0.35) rotate(-14deg); } }
+@keyframes empties { from { transform: translateY(0); } to { transform: translateY(-105%); } }
+@keyframes ooze { to { border-radius: 57% 43% 46% 54% / 46% 56% 44% 54%; } }
+@keyframes sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+@keyframes swing { 0% { transform: rotate(-4deg); } 35% { transform: rotate(2.4deg); } 65% { transform: rotate(-1.2deg); } 100% { transform: none; } }
+@keyframes tick-on { from { stroke-dashoffset: 30; } }
+@keyframes nod { 40% { transform: translateY(-4px); } }
+@keyframes nudge { 40% { transform: translateX(4px); } }
+@keyframes roll { to { transform: rotate(360deg); } }
+@keyframes dip { 45% { transform: translate(-2px, 3px) rotate(-10deg); } }
+@keyframes blink { 45% { transform: scaleY(0.15); } }
+@keyframes ring { 25% { transform: rotate(14deg); } 50% { transform: rotate(-12deg); } 75% { transform: rotate(7deg); } }
+@keyframes slosh { 30% { transform: translateY(2px) skewY(7deg); } 65% { transform: translateY(-1px) skewY(-5deg); } }
+@keyframes drip { 0% { opacity: 0; transform: translateY(-4px) scale(0.2); } 30% { opacity: 1; transform: none; } 45% { transform: translateY(1px) scale(1, 1.25); } 100% { opacity: 0; transform: translateY(34px) scale(0.8, 1.2); } }
+@keyframes paint-tip { 0% { offset-distance: 0%; } 45%, 85% { offset-distance: 100%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes lean { 50% { transform: rotate(-3deg) scale(1.04); } }
+@keyframes burst { 0% { opacity: 1; transform: scale(0.3); } 55% { opacity: 1; transform: translate(var(--x), var(--y)); } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 260px)) scale(0.7, 1.15); } }
+@keyframes joined { 0% { box-shadow: 0 0 0 11px var(--rim), 0 0 0 12px rgb(0 0 0 / 0.28); } 40% { transform: scale(1.035); box-shadow: 0 0 0 18px var(--rim), 0 0 0 30px color-mix(in srgb, var(--paint) 40%, transparent); } }
+@keyframes bump { 40% { transform: scale(1.5); } }
+@keyframes drop-in { 0%, 30% { opacity: 0; transform: translateY(-190%) scale(0.5); } 42% { opacity: 1; } 68% { opacity: 1; transform: translateY(0) scale(1, 1.15); } 78% { opacity: 0.8; transform: translateY(10%) scale(2.6, 0.3); } 100% { opacity: 0; transform: translateY(10%) scale(3.4, 0.1); } }
+@keyframes pool { from { transform: scale(0.1, 0.2); } }
+@keyframes knock { from { transform: rotate(38deg) translate(6px, -40px); } 60% { transform: rotate(-7deg); } 80% { transform: rotate(3deg); } }
+@keyframes dry { 0%, 20% { transform: scale(0); } 50%, 65% { transform: none; } 100% { transform: translateY(6px) scale(1.4, 0); } }
+@keyframes stir { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-calm]) {
+    /* arriving */
+    & .page-in { animation: up 0.5s var(--ease); }
+    & .hero-say > *, & .page-head > *, & .lost > *, & .dev-hero > div:last-child > * { animation: up 0.6s var(--ease) backwards; }
+    & :is(.hero-say, .page-head, .lost) > :nth-child(2) { animation-delay: 0.09s; }
+    & :is(.hero-say, .page-head, .lost) > :nth-child(3) { animation-delay: 0.17s; }
+    & :is(.hero-say, .page-head, .lost) > :nth-child(n + 4) { animation-delay: 0.25s; }
+    & .dab::after { animation: brushed 0.7s 0.55s cubic-bezier(0.6, 0, 0.2, 1) backwards; }
+    & .box { perspective: 1500px; view-timeline: --box; }
+    & .box-lid { transform-origin: 50% 100%; animation: open-lid 1s 0.1s cubic-bezier(0.2, 1.15, 0.35, 1) backwards; }
+    & .article-strip button { animation: pour 0.6s var(--ease) backwards; }
+    & .article-strip button:nth-child(2) { animation-delay: 0.06s; }
+    & .article-strip button:nth-child(3) { animation-delay: 0.12s; }
+    & .article-strip button:nth-child(4) { animation-delay: 0.18s; }
+    & .article-strip button:nth-child(5) { animation-delay: 0.24s; }
+    & .article-strip button:nth-child(6) { animation-delay: 0.3s; }
+    & .about-tin .pan { animation: pop-up 0.6s var(--spring) backwards; }
+    & .about-tin .pan:nth-child(3n + 2) { animation-delay: 0.1s; }
+    & .about-tin .pan:nth-child(3n) { animation-delay: 0.2s; }
+
+    /* the studio */
+    & .wash[data-dir="1"] { animation: from-right 0.42s var(--ease); }
+    & .wash[data-dir="-1"] { animation: from-left 0.42s var(--ease); }
+    & .studio .ramp button { animation: pour 0.55s calc(var(--i) * 32ms) var(--ease) backwards; }
+    & .found-pans > div { animation: pop-up 0.55s var(--spring) backwards; }
+    & .found-pans > div:nth-child(2) { animation-delay: 50ms; }
+    & .found-pans > div:nth-child(3) { animation-delay: 100ms; }
+    & .found-pans > div:nth-child(4) { animation-delay: 150ms; }
+    & .found-pans > div:nth-child(5) { animation-delay: 200ms; }
+    & .found-pans > div:nth-child(n + 6) { animation-delay: 250ms; }
+    & .samples li, & .samples > button { animation: up 0.5s var(--ease) backwards; }
+    & .samples > :nth-child(2) { animation-delay: 70ms; }
+    & .samples > :nth-child(3) { animation-delay: 140ms; }
+    & .samples > :nth-child(4) { animation-delay: 210ms; }
+    & .empty-brush { animation: paint-tip 3.6s var(--ease) infinite; }
+    & .empty[data-busy] :is(.empty-stroke, .empty-brush) { animation-duration: 1.1s; }
+    & .studio[data-over] .empty-art svg { animation: lean 0.7s ease-in-out infinite; transform-origin: 50% 100%; }
+
+    & .signed:hover .signature path { stroke-dasharray: 1 2; animation: draw 1.3s ease-in-out; }
+
+    /* wet things keep moving a little */
+    & .puddle { animation: ooze 5s ease-in-out infinite alternate; }
+    & .puddle + .puddle { animation-duration: 6.5s; animation-direction: alternate-reverse; }
+    & .box-well { animation: sway 4s ease-in-out infinite alternate; }
+    & .sheet-paper[data-swing] { animation: swing 0.9s ease-out; transform-origin: 50% 0; }
+    & .levels svg path { stroke-dasharray: 30; animation: tick-on 0.45s ease-out; }
+    & .toast .mark svg path { stroke-dasharray: 60; animation: toast-ink 0.6s 0.12s ease-out backwards; }
+    & .jar .stick { rotate: calc(sin(var(--level, 0) * 34rad) * 8deg); }
+    & .brand:hover .wet { animation: slosh 0.7s ease-in-out; }
+    & .wet { transform-box: fill-box; transform-origin: 50% 100%; }
+
+    /* under the pointer */
+    & :is(button, a) svg[data-i] { transform-box: fill-box; transform-origin: 50% 50%; }
+    @media (hover: hover) {
+      & :is(button, a):hover svg:is([data-i="open"], [data-i="share"], [data-i="tin"], [data-i="home"]) { animation: nod 0.45s ease-in-out; }
+      & :is(button, a):hover svg:is([data-i="next"], [data-i="save"], [data-i="copy"]) { animation: nudge 0.45s ease-in-out; }
+      & :is(button, a):hover svg:is([data-i="dice"], [data-i="swap"], [data-i="sun"], [data-i="gear"], [data-i="redo"]) { animation: roll 0.6s var(--ease); }
+      & :is(button, a):hover svg:is([data-i="dropper"], [data-i="mixer"]) { animation: dip 0.5s ease-in-out; }
+      & :is(button, a):hover svg:is([data-i="eye"], [data-i="target"]) { animation: blink 0.4s ease-in-out; }
+      & :is(button, a):hover svg:is([data-i="bell"], [data-i="moon"], [data-i="search"], [data-i="book"]) { animation: ring 0.6s ease-in-out; }
+      & .link-pans a:hover svg { animation: nod 0.45s ease-in-out; }
+      & .btn-paint.btn-l::after { content: ""; position: absolute; z-index: -2; left: 24%; bottom: -9px; width: 9px; height: 12px; border-radius: 50% 50% 50% 50% / 70% 70% 40% 40%; background: var(--paint); opacity: 0; }
+      & .btn-paint.btn-l:hover::after { animation: drip 1s ease-in 0.15s infinite; }
+    }
+
+    /* the game */
+    & .match-pair[data-won] { animation: joined 0.8s ease-out; }
+    & .cheer i { animation: burst 1.5s var(--t) cubic-bezier(0.15, 0.7, 0.4, 1) both; }
+    & .pot-less span { display: inline-block; animation: bump 0.3s ease-out; }
+    & .looks .pan { animation: pop-in 0.5s var(--spring); }
+
+    /* empty, dry and broken */
+    & .lost-pan[data-empty] .fall-in { animation: drop-in 2.6s ease-in infinite; }
+    & .lost-pan:not([data-empty])::before { animation: pour 0.7s var(--ease); }
+    & .lost-pan { overflow: clip; }
+    & .spill-pool { transform-box: fill-box; transform-origin: 46% 60%; animation: pool 1.5s 0.35s cubic-bezier(0.1, 0.8, 0.2, 1) backwards; }
+    & .spill-glass { transform-box: fill-box; transform-origin: 50% 100%; animation: knock 0.7s cubic-bezier(0.5, 0, 0.6, 1.2) backwards; }
+    & .last-drop { transform-box: fill-box; transform-origin: 50% 100%; animation: dry 3.4s ease-in-out infinite; }
+    & .dry-brush { transform-box: fill-box; transform-origin: 30% 100%; animation: stir 2.2s ease-in-out infinite alternate; }
+    & .steps li { animation: from-left 0.5s var(--ease) backwards; }
+    & .steps li:nth-child(2) { animation-delay: 80ms; }
+    & .steps li:nth-child(3) { animation-delay: 160ms; }
+    & .steps li:nth-child(4) { animation-delay: 240ms; }
+    & .share-tin .pan, & .tin-list .strip i { animation: pop-up 0.5s var(--spring) backwards; }
+  }
+}
+@keyframes toast-ink { from { stroke-dashoffset: 60; } }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-calm]) {
+      /* strokes drawn by scrolling */
+      & .trail-wet, & .trail-hair { stroke-dasharray: 1 2; animation: draw linear both; animation-timeline: --trail; animation-range: entry 40% cover 66%; }
+      & .trail-brush { visibility: visible; animation: along linear both; animation-timeline: --trail; animation-range: entry 40% cover 66%; }
+
+      & :is(.maker, .foot-mark) .signature path { stroke-dasharray: 1 2; animation: draw linear both; animation-timeline: --sign; animation-range: entry 50% cover 48%; }
+      & .foot-mark .signature path { animation-range: entry 20% entry 100%; }
+
+      /* the tin closes as you leave it */
+      & .box-lid { animation: open-lid 1s 0.1s cubic-bezier(0.2, 1.15, 0.35, 1) backwards, close-lid linear both; animation-timeline: auto, --box; animation-range: normal, exit 12% exit 95%; }
+
+      /* paint poured in */
+      & main :not(.studio) .ramp button { animation: pour linear both; animation-timeline: --ramp; animation-range: entry calc(20% + var(--i) * 6%) entry calc(75% + var(--i) * 9%); }
+      & main .studio .ramp button { animation: pour 0.55s calc(var(--i) * 32ms) var(--ease) backwards; animation-timeline: auto; animation-range: normal; }
+      & .chart-strip i { animation: pour linear both; animation-timeline: --chart; animation-range: entry calc(var(--i) * 4%) entry calc(38% + var(--i) * 6%); }
+      & .teaser-pan i { animation: empties linear both; animation-timeline: --teaser; animation-range: entry 70% cover 58%; }
+      & .foot-pans .pan { animation: pop-up linear both; animation-timeline: --pans; animation-range: entry 0px entry 90px; }
+      & .foot-pans .pan:nth-child(even) { animation-range: entry 20px entry 130px; }
+
+      /* things that arrive */
+      & :is(.facts > div, .prose > .demo, .prose > .table, .prose > pre, .release, .next-prev > *, .faq details, .week, .keys > div) { animation: up linear both; animation-timeline: view(); animation-range: entry 0px entry 170px; }
+      & .sheet-body .keys > div, & .tour * { animation-timeline: auto; animation-duration: 0.01ms; }
+      & .works li { animation: from-left linear both; animation-timeline: view(); animation-range: entry 0px entry 150px; }
+      & .link-pans li { animation: pop-up linear both; animation-timeline: view(); animation-range: entry 0px entry 140px; }
+      & .link-pans li:nth-child(3n + 2) { animation-range: entry 20px entry 190px; }
+      & .link-pans li:nth-child(3n) { animation-range: entry 40px entry 240px; }
+      & .prose h2, & .help h2 { animation: swell linear both; animation-timeline: view(); animation-range: entry 0% cover 24%; }
+      & .split > :not(h2, .box, .facts, .write):first-child:not(.take) { animation: from-left linear both; animation-timeline: view(); animation-range: entry 0px entry 220px; }
+      & .split > :last-child:not(.facts, :only-child) { animation: from-right linear both; animation-timeline: view(); animation-range: entry 0px entry 220px; }
+      & .contrast .sheet-paper { transform-origin: 50% 0; }
+    }
+  }
+}
+@media (max-width: 620px) {
+  html:not([data-calm]) .ramp button { animation-name: pour-row !important; }
+  .trail svg { margin-left: -4rem; }
+}
+/* Things that slide in from the side must not widen the page. */
+main { overflow-x: clip; }
