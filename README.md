@@ -1,96 +1,87 @@
-# Chroma: Color Picker
+<div align="center">
 
-_Testing the capabilities of antigravity_
+<img src="public/icon.svg" width="88" alt="">
 
-**AI ho toh kya kuch nahi ho sakta 😁**
+# Halfpan
 
-Created this project to test what is this all AI hype about, took me around 2-3 hours to build this tool. Not gonna lie am impressed, this is exactly what I wanted and I got it.
+**Pick up any color you can see.**
 
-A professional-grade, privacy-first color extraction and manipulation tool built for developers and designers.
+Open a picture, touch the spot you like, and get the code, the shades around it and a tin to keep it in.<br>Nothing is uploaded. It works offline.
 
-![Project Status](https://img.shields.io/badge/status-active-success.svg)
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
+[**Open Halfpan**](https://easycolorpicker.vercel.app) · [Match the Pan](https://easycolorpicker.vercel.app/match/) · [Guides](https://easycolorpicker.vercel.app/blog/) · [How to use](https://easycolorpicker.vercel.app/help/)
 
-[Live Preview](https://easycolorpicker.vercel.app)
+[![CI](https://github.com/arundada9000/color-picker/actions/workflows/ci.yml/badge.svg)](https://github.com/arundada9000/color-picker/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-161616)](LICENSE)
 
-## Screenshot
+</div>
+
+![Picking a color from a picture of Phewa lake](public/screens/studio-wide.png)
+
+A half pan is the small block of watercolor in a painter's tin. You do not choose it from a menu. You touch it, and it is on your brush. This color picker works the same way, and everything around your color is exact grey so that nothing changes how you see it.
+
+## What it does
+
+| | |
+|---|---|
+| **Picture** | Pick any pixel with a loupe, zoom up to 40 times, average up to 11 by 11 pixels, and find the 3 to 12 main colors |
+| **Mix** | Blend two colors like paint and like light, side by side |
+| **Shades** | Eleven even steps from 50 to 950, and five sets of colors that go together |
+| **Check** | Contrast for WCAG AA and AAA with the nearest shade that passes, and your tin through color blind eyes |
+| **Tins** | Keep palettes, drag them into order, undo anything, share one as a link |
+| **Export** | CSS, Tailwind 4, Tailwind with shades, Sass, design tokens, GIMP, Adobe swatches, SVG, PNG |
+| **Match the Pan** | A daily game: copy today's color with five pots of paint and six looks |
+
+It reads and writes HEX, RGB, HSL, OKLCH, HSV and CMYK. It installs on phones and computers, and on Android it accepts pictures from the share menu.
 
 <p align="center">
-<img src="./public/preview.png" width="400">
+  <img src="public/screens/studio-phone.png" width="30%" alt="The studio on a phone">
+  <img src="public/screens/shades-phone.png" width="30%" alt="Shades of one color on a phone">
+  <img src="public/screens/match-phone.png" width="30%" alt="Match the Pan on a phone">
 </p>
 
-## Features
+| Dark theme, checking contrast | Mixing like paint and like light |
+|---|---|
+| ![Contrast check in the dark theme](public/screens/studio-dark.png) | ![Two colors mixed as paint and as light](public/screens/mix-wide.png) |
 
-- **Smart Extraction**: Automatically identifies dominant colors from any image (Drag & Drop support).
-- **Precision Magnifier**: A stationary 3x zoom window for pixel-perfect color picking without obstruction.
-- **Developer Ready**:
-  - Instantly copy **HEX**, **RGB**, **HSL**, or **CMYK** values.
-  - Generate **Vanilla CSS** or **Tailwind CSS** snippets (Backgrounds, Text, Borders).
-- **Color Intelligence**:
-  - Auto-generated **Tints** (Hover states).
-  - Auto-generated **Shades** (Active states).
-  - **Harmonies**: Analogous, Triadic, and Split-Complementary schemes.
-- **Privacy First**: All image processing happens client-side in the browser. No uploads.
+## Run it
 
-## Tech Stack
+You need Node 22 or newer.
 
-- **Frontend**: React, TypeScript, Vite
-- **Styling**: Vanilla CSS (Custom Variables, Glassmorphism design system)
-- **No External Utils**: Custom color math implementation (Small footprint)
+```bash
+git clone https://github.com/arundada9000/color-picker.git
+cd color-picker
+npm install
+npm run dev
+```
 
-## Getting Started
+Then open http://localhost:3000.
 
-### Prerequisites
+| Command | What it does |
+|---|---|
+| `npm run build` | Builds the site into `out/` and writes the service worker |
+| `npm start` | Serves `out/` the way the host does |
+| `npm test` | Color math, palettes, storage and the facts quoted in the guides |
+| `npm run check` | Dead links, titles, share pictures and structured data on every page |
+| `npm run smoke` | Uses the built site in a real browser, on desktop and phone |
+| `npm run art` | Draws the sample pictures, icons and share pictures |
+| `npm run screens` | Takes the screenshots on this page |
 
-- Node.js (v18+)
-- npm
+## How it is made
 
-### Installation
+Next.js and React, exported as plain files. There is no server, no account and no analytics. The color math, the palette finder, the paint mixing and the sounds are written by hand, and the pictures are drawn in code. At run time it uses React, Next.js, [zustand](https://github.com/pmndrs/zustand) and three open fonts, and nothing else.
 
-1.  Clone the repository:
+- [Architecture](docs/ARCHITECTURE.md): where things are and why
+- [Design system](docs/DESIGN-SYSTEM.md): grey enamel, one paint, and the rules
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md), [security](SECURITY.md), [support](SUPPORT.md)
 
-    ```bash
-    git clone https://github.com/arundada9000/color-picker.git
-    cd color-picker
-    ```
+Version 1 was called Chroma. Its notes are kept in [docs/first-build](docs/first-build).
 
-2.  Install dependencies:
+## Developer
 
-    ```bash
-    npm install
-    ```
+Designed and built by **Arun Neupane**, a frontend developer and UI/UX designer in Kathmandu, Nepal. Co-founder of [Grooma](https://groomabooking.online) and [YourSarathi](https://yoursarathi.app).
 
-3.  Run the development server:
-
-    ```bash
-    npm run dev
-    ```
-
-4.  Open `http://localhost:5173` in your browser.
-
-## Usage Guide
-
-1.  **Start**: Upload an image or use the "Try Demo" button.
-2.  **Pick**: Hover over the image to inspect. Click to "freeze" a color selection.
-3.  **Refine**: Click the active color circle to manually adjust the color using the system picker.
-4.  **Use**:
-    - **Code Tab**: Get copy-paste CSS/Tailwind code.
-    - **Suggest Tab**: Find matching design tokens.
-
-## Power Features (New!)
-
-- **Smart Context Menu** (Right-Click):
-  - **Pick from Screen**: Use the EyeDropper API to pick colors from _other_ apps or windows.
-  - **Save to Palette**: Quickly save a color for later.
-  - **Quick Copy**: One-click access to values.
-- **Keyboard Shortcuts**:
-  - `Ctrl + C`: Smart Copy (Copies HEX in details view, copies CSS class in Code view).
-  - `Ctrl + V`: Paste any HEX code validates and loads it instantly.
-  - `/`: Focus the manual input field.
-  - `Esc`: Close all Modals.
+[Portfolio](https://arundada9000.vercel.app) · [GitHub](https://github.com/arundada9000) · [Email](mailto:arunneupane0000@gmail.com) · [About me, in Halfpan](https://easycolorpicker.vercel.app/developer/)
 
 ## License
 
-This project is open source and available under the fair use.
-
-_**Arun Neupane**_
+The code is under the [MIT License](LICENSE). The name Halfpan, the logo, the drawings and the guides belong to Arun Neupane.

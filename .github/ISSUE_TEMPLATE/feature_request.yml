@@ -1,0 +1,16 @@
+name: I have an idea
+description: A tool, a format, a sound, a guide, anything
+title: "[Idea] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: When would you use it?
+      description: The moment when you missed it says more than a specification.
