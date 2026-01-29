@@ -33,6 +33,19 @@ const sample = async (page) => {
   await page.locator(".studio .easel-view canvas").first().waitFor();
   await page.locator(".found-pans .pan").first().waitFor();
 };
+/** Looks again until it is true. Slow machines deliver input late. */
+const until = async (test, what, ms = 4000) => {
+  for (const end = Date.now() + ms; Date.now() < end; await new Promise((ok) => setTimeout(ok, 80))) if (await test()) return;
+  need(false, typeof what === "function" ? what() : what);
+};
+/** Waits for something to stop moving and gives back where it is. */
+const resting = async (at) => {
+  for (let was = ""; ; await new Promise((ok) => setTimeout(ok, 120))) {
+    const r = await at.boundingBox();
+    if (JSON.stringify(r) === was) return r;
+    was = JSON.stringify(r);
+  }
+};
 const clip = (page) => page.evaluate(() => navigator.clipboard.readText());
 
 group("desktop studio", DESK, async (page, it) => {
@@ -42,7 +55,7 @@ group("desktop studio", DESK, async (page, it) => {
     need((await page.locator(".found-pans .pan").count()) >= 4, "too few colors found");
   });
   await it("picks the exact pixel under the pointer", async () => {
-    const r = await page.locator(".easel-art").boundingBox();
+    const r = await resting(page.locator(".easel-art"));
     await page.mouse.move(r.x + r.width * 0.5, r.y + r.height * 0.9);
     await page.mouse.click(r.x + r.width * 0.5, r.y + r.height * 0.9);
     const want = await page.evaluate(() => {
@@ -50,10 +63,13 @@ group("desktop studio", DESK, async (page, it) => {
       const d = c.getContext("2d").getImageData(Math.floor(c.width * 0.5), Math.floor(c.height * 0.9), 1, 1).data;
       return [d[0], d[1], d[2]];
     });
-    const { paint } = await saved(page);
-    const got = [1, 3, 5].map((i) => parseInt(paint.slice(i, i + 2), 16));
-    // A pointer can land one pixel to either side.
-    need(got.every((v, i) => Math.abs(v - want[i]) < 26), `picked ${got}, pixel is ${want}`);
+    let got;
+    await until(async () => {
+      const { paint } = await saved(page);
+      got = [1, 3, 5].map((i) => parseInt(paint.slice(i, i + 2), 16));
+      // A pointer can land one pixel to either side.
+      return got.every((v, i) => Math.abs(v - want[i]) < 26);
+    }, () => `picked ${got}, pixel is ${want}`);
   });
   await it("zooms with the wheel and fits again", async () => {
     const r = await page.locator(".easel-art").boundingBox();
@@ -61,7 +77,7 @@ group("desktop studio", DESK, async (page, it) => {
     await page.keyboard.down("Control");
     await page.mouse.wheel(0, -150);
     await page.keyboard.up("Control");
-    need(/scale\((?!1\))/.test(await page.locator(".easel-art canvas").first().getAttribute("style")), "did not zoom");
+    await until(async () => /scale\((?!1\))/.test((await page.locator(".easel-art canvas").first().getAttribute("style")) ?? ""), "did not zoom");
     await page.getByLabel("Fit the picture").click();
   });
   await it("keeps, undoes and redoes", async () => {
