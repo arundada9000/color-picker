@@ -69,7 +69,7 @@ export function Studio() {
     history.replaceState(null, "", `${location.pathname}${q.size ? `?${q}` : ""}`);
     if (!usePicture.getState().picture && !usePicture.getState().busy) void lastPicture();
     if (wants === "screen") toast(canDrop() ? "Press D to pick from anywhere on the screen" : "Open a picture or paste a screenshot to begin", "info");
-    else if (!useStore.getState().toured && !shared && !v) window.setTimeout(() => !useUi.getState().alert && openSheet("tour"), 1500);
+    else if (!useStore.getState().toured && !shared && !v) window.setTimeout(() => !useUi.getState().alert && !useUi.getState().sheet && !usePicture.getState().picture && openSheet("tour"), 1500);
     // Pictures opened from the desktop with the installed app.
     (window as unknown as { launchQueue?: { setConsumer: (f: (p: { files?: { getFile: () => Promise<File> }[] }) => void) => void } }).launchQueue?.setConsumer((p) => void p.files?.[0]?.getFile().then((f) => take(f)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -231,6 +231,13 @@ function PictureView({ onFile }: { onFile: () => void }) {
   const ready = useStore((s) => s.ready);
   const [vision, setVision] = useState<Vision>("typical");
   const { show } = useUi.getState();
+
+  /* The samples sit lower than the easel, so a picture opened from there would
+     start half under the header. */
+  useEffect(() => {
+    const at = picture && document.querySelector(".studio .easel-view")?.getBoundingClientRect().top;
+    if (typeof at === "number" && at < 80) window.scrollBy({ top: at - 130, behavior: "instant" });
+  }, [picture]);
 
   if (!picture)
     return (

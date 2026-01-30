@@ -341,13 +341,35 @@ group("scrolling phone", PHONE, async (page, it) => {
       await page.goto(`${SITE}${path}`);
       await page.waitForTimeout(500);
       for (let y = 0, end = 1; y < end; y += 300) {
-        end = await page.evaluate((to) => (scrollTo(0, to), document.documentElement.scrollHeight - innerHeight), y);
+        end = await page.evaluate((to) => (scrollTo({ top: to, behavior: "instant" }), document.documentElement.scrollHeight - innerHeight), y);
         const wide = await page.evaluate(() => Math.max(innerWidth, document.documentElement.scrollWidth));
         need(wide <= 390, `${wide} wide at ${y}`);
       }
-      const dim = await page.evaluate(() => [...document.querySelectorAll("main :is(h2, p, li, a, button, pre)")].filter((e) => { const r = e.getBoundingClientRect(); let o = 1; for (let n = e; n && n.tagName !== "MAIN"; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return r.width && r.bottom < innerHeight * 0.6 && o < 0.45 && !e.disabled; }).slice(0, 3).map((e) => `${e.tagName} ${e.textContent.slice(0, 30)}`));
-      same(dim, [], "still faded after scrolling past");
+      let dim;
+      await until(async () => {
+        dim = await page.evaluate(() => [...document.querySelectorAll("main :is(h2, p, li, a, button, pre)")].filter((e) => { const r = e.getBoundingClientRect(); let o = 1; for (let n = e; n && n.tagName !== "MAIN"; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return r.width && r.bottom < innerHeight * 0.6 && o < 0.45 && !e.disabled; }).slice(0, 3).map((e) => `${e.tagName} ${e.textContent.slice(0, 30)}`));
+        return !dim.length;
+      }, () => `still faded after scrolling past: ${dim}`);
     });
+});
+
+group("short first visit", { viewport: { width: 1366, height: 560 }, fresh: true }, async (page, it) => {
+  await it("brings an opened picture into view and leaves the person alone", async () => {
+    // The clock stands still, so a slow machine cannot run into the welcome.
+    await page.clock.install({ time: 1_800_000_000_000 });
+    await page.clock.pauseAt(1_800_000_001_000);
+    await page.goto(`${SITE}/studio/`);
+    await page.evaluate(() => {
+      const one = document.querySelector(".samples button");
+      one.scrollIntoView({ behavior: "instant", block: "center" });
+      one.click();
+    });
+    await until(async () => (await page.clock.runFor(50), (await page.locator(".found-pans .pan").count()) > 0), "nothing opened");
+    await page.clock.runFor(4000);
+    const top = await page.evaluate(() => document.querySelector(".easel-art").getBoundingClientRect().top);
+    need(top > 64, `picture starts at ${Math.round(top)}`);
+    same(await page.locator("dialog[open]").count(), 0, "open sheets");
+  });
 });
 
 group("signature", DESK, async (page, it) => {
@@ -379,9 +401,9 @@ for (const [name, options] of [["small phone layout", { ...PHONE, viewport: { wi
   });
 
 await Promise.all(
-  groups.filter((g) => !only || g.name.includes(only)).map(async ({ name, options, run }) => {
+  groups.filter((g) => !only || g.name.includes(only)).map(async ({ name, options: { fresh, ...options }, run }) => {
     const context = await browser.newContext({ serviceWorkers: "block", permissions: ["clipboard-read", "clipboard-write"], ...options });
-    await context.addInitScript(() => {
+    if (!fresh) await context.addInitScript(() => {
       if (!localStorage.getItem("halfpan")) localStorage.setItem("halfpan", JSON.stringify({ toured: true }));
     });
     const page = await context.newPage();
