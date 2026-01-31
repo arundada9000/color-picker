@@ -27,6 +27,7 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: "/favicon.ico", sizes: "32x32" }, { url: "/icon.svg", type: "image/svg+xml" }], apple: "/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
+  verification: { google: "y_iQncnrIS7Nycs-SFAgvF9aPPyozMkTeJhrDnmS2R0" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   alternates: { types: { "application/rss+xml": [{ url: "/feed.xml", title: `${SITE_NAME} guides` }] } },
 };
